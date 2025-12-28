@@ -1,0 +1,15 @@
+# production.yaml
+llm:
+  primary_provider: "claude"
+  request_timeout: 30
+  
+rate_limiting:
+  enabled: true
+  max_requests_per_hour: 50
+  
+cache:
+  enabled: true
+  ttl_seconds: 3600
+
+
+  

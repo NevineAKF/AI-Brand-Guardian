@@ -1,0 +1,12 @@
+# staging.yaml
+llm:
+  primary_provider: "claude"
+  request_timeout: 45
+
+rate_limiting:
+  enabled: true
+  max_requests_per_hour: 200
+
+cache:
+  enabled: true
+  ttl_seconds: 1800

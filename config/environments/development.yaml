@@ -1,0 +1,12 @@
+# development.yaml
+llm:
+  primary_provider: "claude"
+  request_timeout: 60
+
+rate_limiting:
+  enabled: false
+  max_requests_per_hour: 0
+
+cache:
+  enabled: false
+  ttl_seconds: 0
