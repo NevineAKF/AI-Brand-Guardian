@@ -112,7 +112,7 @@ kubernetes==34.1.0
 langchain==0.2.17
 langchain-cohere==0.1.9
 langchain-community==0.2.19
-langchain-core==0.2.43
+langchain-core==0.3.81
 langchain-experimental==0.0.65
 langchain-openai==0.1.25
 langchain-text-splitters==0.2.4
