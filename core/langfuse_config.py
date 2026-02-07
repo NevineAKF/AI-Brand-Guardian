@@ -19,7 +19,7 @@ def init_langfuse():
     """Initialize Langfuse client from environment variables."""
     public_key = os.getenv("LANGFUSE_PUBLIC_KEY")
     secret_key = os.getenv("LANGFUSE_SECRET_KEY")
-    host = os.getenv("LANGFUSE_HOST", "https://cloud.langfuse.com")
+    host = os.getenv("LANGFUSE_BASE_URL", "https://cloud.langfuse.com")
 
     if not public_key or not secret_key:
         print("⚠️ Langfuse not configured (missing keys)")
@@ -97,7 +97,14 @@ def track_agent_span(agent_name: str):
 
             try:
                 result = func(*args, **kwargs)
-                span.end(output=str(result)[:1000])
+                
+                # Safe output handling
+                try:
+                    output_str = str(result)[:1000] if result is not None else "No output"
+                except Exception:
+                    output_str = "Output conversion failed"
+                
+                span.end(output=output_str)
                 return result
             except Exception as e:
                 span.end(level="ERROR", status_message=str(e))
@@ -126,6 +133,15 @@ def track_crewai_execution(
         return
 
     metadata = metadata or {}
+    
+    # Safe results handling
+    try:
+        signals_count = len(results.get("signals", [])) if results else 0
+        insights_count = len(results.get("insights", [])) if results else 0
+        plans_count = len(results.get("plans", [])) if results else 0
+        actions_count = len(results.get("actions", [])) if results else 0
+    except Exception:
+        signals_count = insights_count = plans_count = actions_count = 0
 
     langfuse_context.update_current_trace(
         name="brand_analysis",
@@ -133,11 +149,13 @@ def track_crewai_execution(
         metadata={
             "brand": brand_name,
             "use_web_search": use_web_search,
-            "signals_count": len(results.get("signals", [])),
-            "insights_count": len(results.get("insights", [])),
-            "plans_count": len(results.get("plans", [])),
-            "actions_count": len(results.get("actions", [])),
-            **metadata,   # 👈 extra metadata merged safely
+            "signals_count": signals_count,
+            "insights_count": insights_count,
+            "plans_count": plans_count,
+            "actions_count": actions_count,
+            **metadata,
         },
         tags=["crewai", "brand_guardian"],
     )
+    
+    

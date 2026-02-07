@@ -1,5 +1,5 @@
 # ============================================================================
-# FILE: agents/reasoning_agent.py - ENHANCED WITH CLAUDE
+# FILE: agents/reasoning_agent.py
 # ============================================================================
 """
 Reasoning Agent - Deep semantic analysis with Claude Sonnet 4.
@@ -75,6 +75,96 @@ class ReasoningAgent:
                     sentiment="negative",
                     emotional_tone="confusion",
                     unmet_expectations=["Clear pricing information"]
+                )
+        
+        # === TRADING PLATFORM SPECIFIC PATTERNS ===
+        
+        # Pattern 1: Withdrawal trust issues (CRITICAL for brokers)
+        if any(w in text for w in ["withdrawal", "withdraw", "payout", "cashout"]):
+            if any(w in text for w in ["delay", "slow", "stuck", "pending", "waiting", "hold", "days"]):
+                return Insight(
+                    category="withdrawal_trust_erosion",
+                    description="Withdrawal delays creating trust crisis",
+                    evidence=[signal.text],
+                    confidence=signal.confidence * 0.95,
+                    sentiment="negative",
+                    implicit_beliefs=[
+                        "Platform holds money intentionally",
+                        "Not safe to deposit large amounts"
+                    ],
+                    unmet_expectations=["Fast/instant withdrawals as advertised"],
+                    emotional_tone="betrayal"
+                )
+        
+        # Pattern 2: Regulatory trust concerns
+        if any(w in text for w in ["license", "regulation", "regulated", "offshore", "vfsc", "vanuatu", "bvi"]):
+            if any(w in text for w in ["worry", "worried", "safe", "trust", "unsafe", "risky", "concern"]):
+                return Insight(
+                    category="regulatory_trust_concern",
+                    description="Offshore licensing damaging trust perception",
+                    evidence=[signal.text],
+                    confidence=signal.confidence * 0.90,
+                    sentiment="negative",
+                    implicit_beliefs=[
+                        "Offshore licenses less safe than tier-1 regulation",
+                        "Could disappear with my money"
+                    ],
+                    unmet_expectations=["Tier-1 regulation (FCA, ASIC, CySEC)"],
+                    emotional_tone="anxiety"
+                )
+        
+        # Pattern 3: Platform manipulation beliefs
+        if any(w in text for w in ["manipulate", "rigged", "scam", "cheat", "unfair", "stop loss", "slippage"]):
+            if any(w in text for w in ["platform", "execution", "trade", "broker", "price"]):
+                return Insight(
+                    category="platform_fairness_belief",
+                    description="Customers believe platform manipulates trades",
+                    evidence=[signal.text],
+                    confidence=signal.confidence * 0.85,
+                    sentiment="negative",
+                    implicit_beliefs=[
+                        "Platform trades against me",
+                        "Execution is intentionally unfavorable",
+                        "Broker profits from my losses"
+                    ],
+                    unmet_expectations=["Fair, transparent execution"],
+                    emotional_tone="anger"
+                )
+        
+        # Pattern 4: Competitive switching signals (HIGH CHURN RISK)
+        if any(w in text for w in ["etoro", "plus500", "xm", "ic markets", "pepperstone", "switching", "moving to", "switched"]):
+            if any(w in text for w in ["better", "prefer", "leaving", "left", "instead", "rather"]):
+                return Insight(
+                    category="competitive_churn_signal",
+                    description="Active consideration of competitor platforms",
+                    evidence=[signal.text],
+                    confidence=signal.confidence * 0.92,
+                    sentiment="negative",
+                    implicit_beliefs=[
+                        "Competitors offer better value",
+                        "Grass is greener elsewhere",
+                        "Current platform not meeting needs"
+                    ],
+                    unmet_expectations=["Competitive advantage over alternatives"],
+                    emotional_tone="disappointment"
+                )
+        
+        # Pattern 5: Customer support responsiveness issues
+        if any(w in text for w in ["support", "customer service", "help", "response", "reply", "contact"]):
+            if any(w in text for w in ["slow", "never", "ignore", "no reply", "waiting", "days", "weeks", "useless"]):
+                return Insight(
+                    category="support_responsiveness_issue",
+                    description="Customer support perceived as unresponsive",
+                    evidence=[signal.text],
+                    confidence=signal.confidence * 0.88,
+                    sentiment="negative",
+                    implicit_beliefs=[
+                        "Company doesn't care about customers",
+                        "Only care about getting deposits",
+                        "Abandoned after account opening"
+                    ],
+                    unmet_expectations=["Fast, helpful support responses"],
+                    emotional_tone="frustration"
                 )
         
         return None
@@ -198,3 +288,6 @@ Return ONLY the JSON array."""
                 seen.add(ins.category)
         
         return sorted(unique, key=lambda x: x.confidence, reverse=True)
+    
+    
+    

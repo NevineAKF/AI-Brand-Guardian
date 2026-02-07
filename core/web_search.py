@@ -1,5 +1,5 @@
 # ============================================================================
-# FILE: core/web_search.py - ENHANCED VERSION
+# FILE: core/web_search.py
 # ============================================================================
 """
 Enhanced Web Search with Multiple Data Sources.
@@ -144,22 +144,71 @@ class WebSearchClient:
             r["source"] = "twitter"
         return results
     
+    def search_trading_specific(self, brand_name: str) -> List[Dict]:
+        """
+        Trading platform specific searches.
+        Targets broker review sites and trading communities.
+        """
+        print(f"     • Trading-specific sources...", end=" ")
+        all_results = []
+        
+        # Specialized trading queries
+        queries = [
+            f"site:forexpeacearmy.com {brand_name}",
+            f"site:brokernotes.co {brand_name}",
+            f"site:reddit.com/r/Forex {brand_name}",
+            f"site:reddit.com/r/Trading {brand_name}",
+            f"{brand_name} withdrawal problem",
+            f"{brand_name} vs eToro",
+            f"{brand_name} license VFSC",
+            f"{brand_name} broker scam"
+        ]
+        
+        try:
+            for query in queries:
+                results = self.search_google(query, num_results=5)
+                all_results.extend(results)
+                time.sleep(0.3)  # Rate limiting
+            
+            # Mark as trading-specific
+            for r in all_results:
+                r["source"] = f"trading_{r.get('source', 'web')}"
+            
+            print(f"✓ {len(all_results)} items")
+            return all_results
+        except Exception as e:
+            print(f"⚠️ Error: {e}")
+            return []
+    
+    
+    
     def collect_comprehensive_data(self, brand_name: str) -> List[Dict]:
         """
         Collect comprehensive brand data from all sources.
-        This is the main method to call.
+        Enhanced for trading platforms.
         """
         print(f"\n  🌐 Collecting comprehensive data for '{brand_name}'...")
         all_data = []
+        
+        # Check if it's a trading platform
+        is_trading_platform = brand_name.lower() in [
+            "deriv", "etoro", "plus500", "xm", "pepperstone", 
+            "ic markets", "oanda", "fxpro", "forex.com"
+        ]
         
         sources = [
             ("General Web", lambda: self.search_google(f"{brand_name} review OR feedback OR experience", 20)),
             ("Reddit", lambda: self.search_reddit(brand_name, 50)),
             ("Trustpilot", lambda: self.search_trustpilot(brand_name)),
-            ("G2 Reviews", lambda: self.search_g2(brand_name)),
             ("YouTube", lambda: self.search_youtube_comments(brand_name)),
             ("Twitter/X", lambda: self.search_twitter(brand_name)),
         ]
+        
+        # Add trading-specific sources if applicable
+        if is_trading_platform:
+            sources.append(("Trading Sources", lambda: self.search_trading_specific(brand_name)))
+        else:
+            sources.append(("G2 Reviews", lambda: self.search_g2(brand_name)))
         
         for source_name, search_func in sources:
             print(f"     • {source_name}...", end=" ")
@@ -173,13 +222,6 @@ class WebSearchClient:
         
         print(f"  ✓ Total collected: {len(all_data)} real customer signals\n")
         return all_data
-
-    def collect_all_public_mentions(self, brand_name: str) -> List[Dict]:
-        """
-        Unified method used by PerceptionAgent
-        (FIXED: keeps compatibility without calling non-existing methods)
-        """
-        return self.collect_comprehensive_data(brand_name)
 
         
 

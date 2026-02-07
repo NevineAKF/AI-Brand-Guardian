@@ -1,5 +1,5 @@
 """
-CrewAI Agent Definitions - FIXED VERSION
+CrewAI Agent Definitions
 Defines agents using CrewAI framework with proper tool integration.
 """
 

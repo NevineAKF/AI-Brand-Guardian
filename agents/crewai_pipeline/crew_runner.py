@@ -12,6 +12,15 @@ def _safe_json_load(s: str):
         return []
 
 
+def _get_task_output(task):
+    try:
+        if hasattr(task, 'output') and task.output:
+            return task.output.raw or ""
+        return ""
+    except Exception:
+        return ""
+
+
 def run_brand_guardian_crew(
     brand_name: str,
     use_web_search: bool = False
@@ -32,12 +41,6 @@ def run_brand_guardian_crew(
 
     # Execute crew
     crew.kickoff()
-
-    def _get_task_output(task):
-        try:
-            return task.output.raw or ""
-        except Exception:
-            return ""
 
     # Extract outputs
     signals_json = _get_task_output(tasks[0])
@@ -60,3 +63,4 @@ def run_brand_guardian_crew(
     )
 
     return results
+
